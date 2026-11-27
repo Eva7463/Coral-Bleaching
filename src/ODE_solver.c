@@ -65,6 +65,9 @@ int main(int argc, char * argv[]) {
         printf("%f\n", only_temp[j]);
     }
 
+    printf("total of %f temperatures\n", length);
+// problème avec length, ça me retourne la dernière valeur alors que je voudrais le nb de valeus en tout
+
     return 0;
 }
 // what is the purpose of the ODE_solver function? The purpose of the ODE_solver function is to simulate the dynamics of symbiont density (A) in a coral host over time, taking into account the effects of temperature on growth and bleaching
