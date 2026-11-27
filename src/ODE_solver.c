@@ -39,30 +39,27 @@ double ODE_solver(double A0, double r, double k, double T_threshold, double *T_t
 int readFile(char * fileName, double * table, int length) {
     FILE * file = fopen(fileName, "r");
     if (file == NULL) {
-        fprintf(stderr, "erreur");
+        fprintf(stderr, "erreur\n");
         exit(1);
     }
     int n = 0;
     char buffer[500];
     while (fgets(buffer, 100, file) != NULL) {
-        if (n >= length) break;
-        table[n] = atof(buffer);
-        n++;
+    // trouver autre moyen d'écrire cette partie si possible
+        if (sscanf(buffer, "%*[^,],%*[^,],%*[^,],%*[^,],%lf", &table[n]) == 1) {
+            n++;
+        }
     }
 
     fclose(file);
     return n;
 }
+
 // tryin to see if my code works...
 int main(int argc, char * argv[]) {
 
-    double *T_table[500];
-    int length = readFile("idk", T_table, 500);
-
-    double *only_temp;
-    for (int t = 0; t < length; t++) {
-        only_temp[t] = T_table[t][4];
-    }
+    double only_temp[500];
+    int length = readFile("data/data_temp.csv", only_temp, 500);
 
     for (int j = 0; j < length; j++) {
         printf("%f\n", only_temp[j]);
