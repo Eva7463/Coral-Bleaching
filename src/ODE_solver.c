@@ -63,9 +63,9 @@ int main(int argc, char * argv[]) {
         only_temp[t] = T_table[t][4];
     } 
     
-    
+
     return 0;
 }
 // what is the purpose of the ODE_solver function? The purpose of the ODE_solver function is to simulate the dynamics of symbiont density (A) in a coral host over time, taking into account the effects of temperature on growth and bleaching
 // how do we know this is the equation? The equation used in the ODE_solver function is derived from a mathematical model that describes the growth and decline of symbiont density in response to environmental conditions, specifically temperature. The growth term (r * A) represents the natural growth of the symbionts, while the bleaching effect term (- k * (T - T_threshold) * A) accounts for the negative impact of temperatures above a certain threshold (T_threshold) on symbiont density.
-// bonjour
+// test de comit 
