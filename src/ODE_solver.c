@@ -13,9 +13,9 @@
 
 double ODE_solver(double A0, double r, double k, double T_threshold, double *T_table[], double dt) {
     double A = A0; // Initialize symbiont density => utile??
-    int n = sizeof(T_table) / sizeof(T_table[0][4]); // Number of time steps => pourquoi la division par sizeof(T_table[0])?
+    int n = sizeof(T_table) / sizeof(T_table[0][4]); // Number of time steps => pourquoi la division par sizeof(T_table[0])? JE PENSE QUE C'EST FAUX
 
-    // extract from our data a vector containing only the temperatures (without dates, coordinates,...)
+    // extract from our data a vector containing only the temperatures (without dates, coordinates,...) PAS BESOIN IT
     double *only_temp;
     for (int t = 0; t < n; t++) {
         only_temp[t] = T_table[t][4];
