@@ -11,17 +11,12 @@
 #include <string.h>
 #include "ODE_solver.h"
 
-double ODE_solver(double A0, double r, double k, double T_threshold, double *T_table[], double dt) {
+double ODE_solver(double A0, double r, double k, double T_threshold, double *only_temp, double dt, int n, double *A_table) {
     double A = A0; // Initialize symbiont density => utile??
-    int n = sizeof(T_table) / sizeof(T_table[0][4]); // Number of time steps => pourquoi la division par sizeof(T_table[0])? JE PENSE QUE C'EST FAUX
-
-    // extract from our data a vector containing only the temperatures (without dates, coordinates,...) PAS BESOIN IT
-    double *only_temp;
-    for (int t = 0; t < n; t++) {
-        only_temp[t] = T_table[t][4];
-    } 
 
     for (int i = 0; i < n; i++) {
+        A_table[i] = A;
+
         double T = only_temp[i]; // Current temperature
         double dA_dt;
 
@@ -31,10 +26,9 @@ double ODE_solver(double A0, double r, double k, double T_threshold, double *T_t
             dA_dt = r * A; // Only growth effect
         }
 
-        A += dA_dt * dt; // Update symbiont density using Euler's method => pas capté
+        A += dA_dt * dt; // Update symbiont density using Euler's method
     }
 
-    return A; // Return final symbiont density after simulation
 }
 
 
