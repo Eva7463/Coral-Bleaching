@@ -16,19 +16,27 @@ int read_file(char * fileName, double * table, int length, char *type) {
     char buffer[500];
 
 // rechercher strcmp(...)
-    if (strcmp(type, "temperature") == 0) {
-        while (n < length && fgets(buffer, 100, file) != NULL) {
-        // trouver autre moyen d'écrire cette partie si possible
-            if (sscanf(buffer, "%*[^,],%*[^,],%*[^,],%*[^,],%lf", &table[n]) == 1) {
-                n++;
-            }
-        }     
+// j'ai juste remplacé  cette partie par 2 blocs pour distinguer eilat et al wajh
+    if (strcmp(type, "temperature Eilat") == 0) {
+    while (n < length && fgets(buffer, sizeof(buffer), file) != NULL) {
+        if (sscanf(buffer, "%*s %*d %lf", &table[n]) == 1) { // on ignore les 2 premières colonnes
+            n++;
+        }
     }
+}
+
+    if (strcmp(type, "temperature Al Wajh") == 0) {
+        while (n < length && fgets(buffer, sizeof(buffer), file) != NULL) {
+            if (sscanf(buffer, "%*s %*d %*f %lf", &table[n]) == 1) {  // on ignore les 3 premières colonnes
+                n++;
+        }
+    }
+}
 
 // pourquoi rajouter n < length
 // rechercher strtok(buffer, ",") pour éviter les 4000 répétitions de %*...
     if (strcmp(type, "algae density") == 0) {
-        while (n < length && fgets(buffer, 100, file) != NULL) {
+        while (n < length && fgets(buffer, sizeof(buffer), file) != NULL) { //j'ai remplacé 100 par sizeof(buffer)
         // trouver autre moyen d'écrire cette partie si possible
             if (sscanf(buffer, "%*[^,],%*[^,],%*[^,],%*[^,],%*[^,],%*[^,],%*[^,],%*[^,],%*[^,],%lf", &table[n]) == 1) {
                 n++;
