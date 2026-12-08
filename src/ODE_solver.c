@@ -11,7 +11,7 @@
 #include <string.h>
 #include "ODE_solver.h"
 
-void ODE_solver(double A0, double r, double k, double T_threshold, double *only_temp, double dt, int n, double *A_table) {
+void ODE_solver(double A0, double r, double k, double T_threshold, double T, double dt, int n) {
     double A = A0; // Initialize symbiont density => utile??
 
     for (int i = 0; i < n; i++) {
@@ -31,7 +31,7 @@ void ODE_solver(double A0, double r, double k, double T_threshold, double *only_
 
 }
 
-
+//really not sure about this function... modified too many times check!!
 
 
 // what is the purpose of the ODE_solver function? The purpose of the ODE_solver function is to simulate the dynamics of symbiont density (A) in a coral host over time, taking into account the effects of temperature on growth and bleaching
