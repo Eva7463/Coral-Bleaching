@@ -1,12 +1,12 @@
 #include "read_file.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
+#include <math.h> //je crois qu'on pourra l'enlever
 #include <string.h>
-#include "ODE_solver.h"
+#include "ODE_solver.h" //pareil
 
 // taken from correction of exercise "les séismes"
-int read_file(char * fileName, double * table, int length, char *type) {
+int read_file(char * fileName, double * table, int length, char *type, char *site, char *species, double temperature) {
     FILE * file = fopen(fileName, "r");
     if (file == NULL) {
         fprintf(stderr, "erreur\n");
@@ -35,15 +35,33 @@ int read_file(char * fileName, double * table, int length, char *type) {
 
 // pourquoi rajouter n < length
 // rechercher strtok(buffer, ",") pour éviter les 4000 répétitions de %*...
-    if (strcmp(type, "algae density") == 0) {
-        while (n < length && fgets(buffer, sizeof(buffer), file) != NULL) { //j'ai remplacé 100 par sizeof(buffer)
-        // trouver autre moyen d'écrire cette partie si possible
-            if (sscanf(buffer, "%*[^,],%*[^,],%*[^,],%*[^,],%*[^,],%*[^,],%*[^,],%*[^,],%*[^,],%lf", &table[n]) == 1) {
+    
+if (strcmp(type, "algae density") == 0) {
+
+    while (n < length && fgets(buffer, sizeof(buffer), file) != NULL) {
+
+        char *columns[11];
+        int i = 0;
+
+        char *token = strtok(buffer, ",");
+
+        while (token != NULL && i < 11) {
+            columns[i] = token;
+            i++;
+            token = strtok(NULL, ",");
+        }
+
+        if (i == 11) {
+            if (strcmp(columns[3], site) == 0 &&
+                strcmp(columns[5], species) == 0 &&
+                atof(columns[4]) == temperature) {
+
+                table[n] = atof(columns[9]);
                 n++;
             }
-        }     
-    }       
-
+        }
+    }
+}
 
     fclose(file);
     return n;
