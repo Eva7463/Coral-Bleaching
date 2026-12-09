@@ -51,3 +51,7 @@ if (length_eilat == 228 && length_alwajh == 228) {
 
     return 0;
 }
+
+
+// TO DO !!
+// loop after read file so that in only_dens you only have one mean value for each temperature (mean of the 6 or 7 density values) 

@@ -11,7 +11,7 @@
 #include <string.h>
 #include "ODE_solver.h"
 
-void ODE_solver(double A0, double r, double k, double T_threshold, double T, double dt, int n) {
+double ODE_solver(double A0, double r, double k, double T_threshold, double T, double dt, int n) {
     double A = A0; // Initialize symbiont density => utile??
 
     for (int i = 0; i < n; i++) {
