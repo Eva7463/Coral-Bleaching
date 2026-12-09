@@ -1,9 +1,8 @@
 #include "read_file.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h> //je crois qu'on pourra l'enlever
 #include <string.h>
-#include "ODE_solver.h" //pareil
+#include "ODE_solver.h" //à enlever?
 
 // taken from correction of exercise "les séismes"
 int read_file(char * fileName, double * table, int length, char *type, char *site, char *species, double temperature) {
