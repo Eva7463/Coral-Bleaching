@@ -15,9 +15,7 @@ void ODE_solver(double A0, double r, double k, double T_threshold, double T, dou
     double A = A0; // Initialize symbiont density => utile??
 
     for (int i = 0; i < n; i++) {
-        A_table[i] = A;
 
-        double T = only_temp[i]; // Current temperature
         double dA_dt;
 
         if (T > T_threshold) {
@@ -29,9 +27,11 @@ void ODE_solver(double A0, double r, double k, double T_threshold, double T, dou
         A += dA_dt * dt; // Update symbiont density using Euler's method
     }
 
+    return A;
+
 }
 
-//really not sure about this function... modified too many times check!!
+// not sure wether or not we need the loop
 
 
 // what is the purpose of the ODE_solver function? The purpose of the ODE_solver function is to simulate the dynamics of symbiont density (A) in a coral host over time, taking into account the effects of temperature on growth and bleaching
