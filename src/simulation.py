@@ -139,23 +139,6 @@ clim_Eilat_plus4 = [temp + 4 for temp in clim_Eilat]
 T_crit = 30.0  # température seuil (°C)
 r = 0.05       # taux de régénération des algues quand T < T_crit
 
-def simulated_year(monthly_temps, A0, k, T_crit = 30.0, r = 0.05):
-    days = np.arange(365)
-    month_days = np.linspace(0, 364, 12)
-    daily_temps = np.interp(days, month_days, monthly_temps)
-
-    A = A0
-    density = []
-
-    for T in daily_temps:
-        stress = max(0.0, T - T_crit)
-        dA = r * A * (1.0 - A / A0) - k * stress * A
-        A = max(0.0, A + dA)
-        density.append(A)
-
-    return days, np.array(density)
-
-
 # Récupère la liste des sites et des espèces dans l'ordre du fichier
 sites = []
 species = []
@@ -221,3 +204,4 @@ plt.show()
 
 # aussi intéressant de modéliser l'année la plus chaude de nos données?
 # changer unités graph pour que ça soit cohérent
+# !!!! changer T_crit, trouver comment utiliser fonction critical_T.c
