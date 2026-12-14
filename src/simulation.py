@@ -37,6 +37,11 @@ for month in months_Eilat:
     mean = sum(months_Eilat[month]) / len(months_Eilat[month])
     clim_Eilat.append(round(mean, 2))
 
+MMM_Eilat = max(clim_Eilat)
+MMM_Al_Wajh = max(clim_Al_Wajh)
+
+T_crit_sites: dict[str, float] = {"Eilat": MMM_Eilat + 1, "AlWajh": MMM_Al_Wajh + 1}
+
 # Vérification
 print("Eilat   (12 mois) :", clim_Eilat)
 print("Al Wajh (12 mois) :", clim_Al_Wajh)
@@ -46,10 +51,9 @@ clim_Al_Wajh_plus2 = [temp + 2 for temp in clim_Al_Wajh]
 clim_Eilat_plus2 = [temp + 2 for temp in clim_Eilat]
 
 # Paramètres biologiques du modèle annuel
-T_crit = 30.0  # température seuil (°C)
-r = 0.05       # taux de régénération des algues quand T < T_crit
+r = 0.05
 
-def simulated_year(monthly_temps, A0, k, T_crit = 30.0, r = 0.05):
+def simulated_year(monthly_temps, A0, k, T_crit, r = 0.05):
     days = np.arange(365)
     month_days = np.linspace(0, 364, 12)
     daily_temps = np.interp(days, month_days, monthly_temps)
@@ -81,7 +85,6 @@ fig, axes = plt.subplots(2, 2, figsize=(11, 8))
 for i, site in enumerate(sites):
 
     for j, genus in enumerate(species):  # en tout ça l'exécutera 4 fois
-
         # Récupérer le meilleur k (et T_crit s'il est dans le fichier)
         best_k = 0.0
         for row in calibrated_k:
@@ -102,6 +105,8 @@ for i, site in enumerate(sites):
         A0 = densites_exp[index_min]
 
         # Sélectionner les courbes de température du bon site
+        T_crit_site = T_crit_sites[site]
+
         if site == "Eilat":
             temp_actuel = clim_Eilat
             temp_plus2 = clim_Eilat_plus2
@@ -110,8 +115,8 @@ for i, site in enumerate(sites):
             temp_plus2 = clim_Al_Wajh_plus2
 
         # Lancer les deux simulations sur 365 jours
-        days, dens_actuel = simulated_year(temp_actuel, A0, best_k, T_crit=T_crit, r=r)
-        days, dens_plus2 = simulated_year(temp_plus2, A0, best_k, T_crit=T_crit, r=r)
+        days, dens_actuel = simulated_year(temp_actuel, A0, best_k, T_crit_site, r=r)
+        days, dens_plus2 = simulated_year(temp_plus2, A0, best_k, T_crit_site, r=r)
 
         # Tracer exactement comme les 2 premiers graphiques
         ax = axes[i, j]
