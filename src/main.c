@@ -51,8 +51,7 @@ if (length_eilat == 228 && length_alwajh == 228) {
     double temperatures[4] = {30.0, 33.0, 36.0, 39.0};
 
     // Simulation parameters (time in hours):
-    // Algal growth rate, assumed to be negligible because of the short experiment duration:
-    double r = 0.0; 
+    double r = 0.05/24; 
     // Duration of the experimental heat exposure:
     double duration = 18.0; 
     // Number of time steps used in Euler's method:
@@ -158,6 +157,7 @@ if (length_eilat == 228 && length_alwajh == 228) {
     fclose(file_errors);
 
     return 0;
+}
 }
 
     

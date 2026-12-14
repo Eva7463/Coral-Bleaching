@@ -1,3 +1,5 @@
+# simulation of the variation in symbiont density for future scenarios of warming, using our calculated k
+
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -5,28 +7,29 @@ import matplotlib.pyplot as plt
 import csv
 
 with open("results/calibrated_k.csv", "r", encoding="utf-8-sig") as f:
-    calibrated_k = list(csv.DictReader(f))      # lit le fichier en mode dictionnaire
+    calibrated_k = list(csv.DictReader(f))      # reads the file as a dictionnary
 
 with open("results/curves.csv", "r", encoding="utf-8-sig") as f:
     curves = list(csv.DictReader(f))
 
+# dictionnary with the number of each month as keys
 months_Al_Wajh: dict[str, list[float]] = {"01": [], "02": [], "03": [], "04": [], "05": [], "06": [], "07": [], "08": [], "09": [], "10": [], "11": [], "12": []}
 months_Eilat: dict[str, list[float]] = {"01": [], "02": [], "03": [], "04": [], "05": [], "06": [], "07": [], "08": [], "09": [], "10": [], "11": [], "12": []}
 
 
 with open("data/data_temp.csv", "r", encoding="utf-8-sig") as f:
-    next(f)  # saute la première ligne (les titres dcp)
+    next(f)  # skips the first line (the titles)
     for line in f:
-        parts = line.split()  # découpe en morceaux et range dans une liste chaque élement
-        if len(parts) != 4:   # saute les lignes incomplètes pour éviter les erreurs
+        parts = line.split()  # splits into parts and puts each element in a list
+        if len(parts) != 4:   # skips incomplete lines to avoid errors
             continue
 
-        number_month = parts[0][-2:]          # prend les 2 derniers caractères, donc le numéro du mois
+        number_month = parts[0][-2:]    # takes the last 2 characters, meaning the number of the month ("01", "02",...)
            
         months_Eilat[number_month].append(float(parts[2]))
         months_Al_Wajh[number_month].append(float(parts[3]))
 
-# Moyenne de chaque mois sur toutes les années complètes
+# mean of each month over every year
 clim_Al_Wajh = []
 clim_Eilat = []
 
@@ -37,23 +40,19 @@ for month in months_Eilat:
     mean = sum(months_Eilat[month]) / len(months_Eilat[month])
     clim_Eilat.append(round(mean, 2))
 
-MMM_Eilat = max(clim_Eilat)
+MMM_Eilat = max(clim_Eilat)     # we take the hottest month
 MMM_Al_Wajh = max(clim_Al_Wajh)
 
-T_crit_sites: dict[str, float] = {"Eilat": MMM_Eilat + 1, "AlWajh": MMM_Al_Wajh + 1}
-
-# Vérification
-print("Eilat   (12 mois) :", clim_Eilat)
-print("Al Wajh (12 mois) :", clim_Al_Wajh)
+T_crit_sites: dict[str, float] = {"Eilat": MMM_Eilat + 1, "AlWajh": MMM_Al_Wajh + 1}    # critical temperature is the Maximum Monthly Mean + 1 degree
 
 # simulating a +2°C scenario over a whole fictional year
 clim_Al_Wajh_plus2 = [temp + 2 for temp in clim_Al_Wajh]
 clim_Eilat_plus2 = [temp + 2 for temp in clim_Eilat]
 
-# Paramètres biologiques du modèle annuel
-r = 0.05
+# growth rate of symbiont in coral
+r = 0.05/24
 
-def simulated_year(monthly_temps, A0, k, T_crit, r = 0.05):
+def simulated_year(monthly_temps, A0, k, T_crit, r):
     days = np.arange(365)
     month_days = np.linspace(0, 364, 12)
     daily_temps = np.interp(days, month_days, monthly_temps)
@@ -70,7 +69,7 @@ def simulated_year(monthly_temps, A0, k, T_crit, r = 0.05):
     return days, np.array(density)
 
 
-# Récupère la liste des sites et des espèces dans l'ordre du fichier
+# Takes the list of sites and species in the order of the file
 sites = []
 species = []
 for row in calibrated_k:
@@ -79,13 +78,13 @@ for row in calibrated_k:
     if row["Species"] not in species:
         species.append(row["Species"])
 
-# Graphique : évolution de la densité d'algues sur 1 an (Actuel vs +2°C)
+# Graph: evolution of the algae density over a year (2000-2018 mean temperatures (≈ actual) vs +2°C scenario)
 fig, axes = plt.subplots(2, 2, figsize=(11, 8))
 
 for i, site in enumerate(sites):
 
-    for j, genus in enumerate(species):  # en tout ça l'exécutera 4 fois
-        # Récupérer le meilleur k (et T_crit s'il est dans le fichier)
+    for j, genus in enumerate(species):  # will be executed 4 times in total
+        # Pulls best k from file and T_crit if it's there
         best_k = 0.0
         for row in calibrated_k:
             if row["Site"] == site and row["Species"] == genus:
@@ -93,7 +92,7 @@ for i, site in enumerate(sites):
                 if "T_crit" in row:
                     T_crit = float(row["T_crit"])
 
-        # Récupérer la densité initiale A0 (à la température la plus basse, 30°C)
+        # Pulls initial density (A0, fixed at our lowest available temperature, 30°C)
         temps_exp = []
         densites_exp = []
         for row in curves:
@@ -104,21 +103,19 @@ for i, site in enumerate(sites):
         index_min = temps_exp.index(min(temps_exp))
         A0 = densites_exp[index_min]
 
-        # Sélectionner les courbes de température du bon site
+        # Select the temperature curves of the right site
         T_crit_site = T_crit_sites[site]
 
         if site == "Eilat":
             temp_actuel = clim_Eilat
             temp_plus2 = clim_Eilat_plus2
-        else:
+        else:                               # so if its Al Wajh
             temp_actuel = clim_Al_Wajh
             temp_plus2 = clim_Al_Wajh_plus2
 
-        # Lancer les deux simulations sur 365 jours
-        days, dens_actuel = simulated_year(temp_actuel, A0, best_k, T_crit_site, r=r)
-        days, dens_plus2 = simulated_year(temp_plus2, A0, best_k, T_crit_site, r=r)
+        days, dens_actuel = simulated_year(temp_actuel, A0, best_k, T_crit_site, r)
+        days, dens_plus2 = simulated_year(temp_plus2, A0, best_k, T_crit_site, r)
 
-        # Tracer exactement comme les 2 premiers graphiques
         ax = axes[i, j]
 
         ax.plot(days, dens_actuel, "-", label="Current climate")
@@ -137,14 +134,13 @@ plt.show()
 #####################################
 
 # simulating a +4°C scenario over a whole fictional year (maybe take another temperature?)
+# same code structure as for the other scenario
 clim_Al_Wajh_plus4 = [temp + 4 for temp in clim_Al_Wajh]
 clim_Eilat_plus4 = [temp + 4 for temp in clim_Eilat]
 
-# Paramètres biologiques du modèle annuel
-T_crit = 30.0  # température seuil (°C)
-r = 0.05       # taux de régénération des algues quand T < T_crit
+# growth rate
+r = 0.05/24
 
-# Récupère la liste des sites et des espèces dans l'ordre du fichier
 sites = []
 species = []
 for row in calibrated_k:
@@ -153,14 +149,13 @@ for row in calibrated_k:
     if row["Species"] not in species:
         species.append(row["Species"])
 
-# Graphique : évolution de la densité d'algues sur 1 an (Actuel vs +2°C)
+# Graph: 2000-2018 mean vs future +4°C scenario
 fig, axes = plt.subplots(2, 2, figsize=(11, 8))
 
 for i, site in enumerate(sites):
 
     for j, genus in enumerate(species):  # en tout ça l'exécutera 4 fois
 
-        # Récupérer le meilleur k (et T_crit s'il est dans le fichier)
         best_k = 0.0
         for row in calibrated_k:
             if row["Site"] == site and row["Species"] == genus:
@@ -168,7 +163,6 @@ for i, site in enumerate(sites):
                 if "T_crit" in row:
                     T_crit = float(row["T_crit"])
 
-        # Récupérer la densité initiale A0 (à la température la plus basse, 30°C)
         temps_exp = []
         densites_exp = []
         for row in curves:
@@ -179,7 +173,6 @@ for i, site in enumerate(sites):
         index_min = temps_exp.index(min(temps_exp))
         A0 = densites_exp[index_min]
 
-        # Sélectionner les courbes de température du bon site
         if site == "Eilat":
             temp_actuel = clim_Eilat
             temp_plus4 = clim_Eilat_plus4
@@ -187,11 +180,9 @@ for i, site in enumerate(sites):
             temp_actuel = clim_Al_Wajh
             temp_plus4 = clim_Al_Wajh_plus4
 
-        # Lancer les deux simulations sur 365 jours
-        days, dens_actuel = simulated_year(temp_actuel, A0, best_k, T_crit=T_crit, r=r)
-        days, dens_plus4 = simulated_year(temp_plus4, A0, best_k, T_crit=T_crit, r=r)
+        days, dens_actuel = simulated_year(temp_actuel, A0, best_k, T_crit_site, r)
+        days, dens_plus4 = simulated_year(temp_plus4, A0, best_k, T_crit_site, r)
 
-        # Tracer exactement comme les 2 premiers graphiques
         ax = axes[i, j]
 
         ax.plot(days, dens_actuel, "-", label="Current climate")
@@ -210,3 +201,4 @@ plt.show()
 # aussi intéressant de modéliser l'année la plus chaude de nos données?
 # changer unités graph pour que ça soit cohérent
 # !!!! changer T_crit, trouver comment utiliser fonction critical_T.c
+# USE ODE_SOLVER
