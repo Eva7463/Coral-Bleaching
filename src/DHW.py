@@ -47,8 +47,8 @@ MMM_Al_Wajh = max(clim_Al_Wajh)
 days = np.arange(365)
 month_days = np.linspace(0, 364, 12)
 
-daily_Eilat = list(np.interp(days, month_days, clim_Eilat))     # interp to "assume" the values and complete the months
-daily_Al_Wajh = list(np.interp(days, month_days, clim_Al_Wajh))
+daily_Eilat: list[float] = [float(x) for x in np.interp(days, month_days, clim_Eilat)]     # interp to "assume" the values and complete the months
+daily_Al_Wajh: list[float] = [float(x) for x in np.interp(days, month_days, clim_Al_Wajh)]
 
 # scénarios
 daily_Al_Wajh_plus2 = [temp + 2 for temp in daily_Al_Wajh]
