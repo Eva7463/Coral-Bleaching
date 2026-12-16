@@ -65,6 +65,10 @@ if (length_eilat == 228 && length_alwajh == 228) {
     FILE *file_curves = fopen("results/curves.csv", "w");
     // Store the RMSE associated to each tested k value:
     FILE *file_errors = fopen("results/errors.csv", "w");
+    // store the annual warming scenarios (current, +2°C, +4°C)
+    FILE *file_scenarios = fopen("results/scenarios.csv", "w");
+    //store the DHW values
+    FILE *file_dhw = fopen("results/dhw.csv", "w");
 
     //Check that all files are opened successfully:
     if (file_k == NULL || file_curves == NULL || file_errors == NULL) {
@@ -74,8 +78,10 @@ if (length_eilat == 228 && length_alwajh == 228) {
         // Close successfully opened files before exiting:
         if (file_k != NULL) fclose(file_k);
         if (file_curves != NULL) fclose(file_curves);
-        if (file_errors != NULL) fclose(file_errors);  
-       
+        if (file_errors != NULL) fclose(file_errors); 
+        if (file_scenarios != NULL) fclose(file_scenarios); 
+        if (file_dhw != NULL) fclose(file_scenarios); 
+
         return 1;
     }
 
@@ -86,9 +92,49 @@ if (length_eilat == 228 && length_alwajh == 228) {
 
     fprintf(file_errors, "Site,Species,k,RMSE\n");
 
+    fprintf(file_scenarios, "Site,Species,Day,Current,Plus2,Plus4\n");
+
+    fprintf(file_dhw, "Site,MMM,Day,Current,Plus2,Plus4\n");
+
     // Calibration for each site-genus combination:
     // Loop over the two sites:
     for (int s = 0; s < 2; s++) {
+
+        // 1. Climatologie mensuelle et températures journalières interpolées sur 365 jours
+        double *temp_site = (s == 0) ? temp_eilat : temp_alwajh;
+        double clim[12];
+        for (int m = 0; m < 12; m++) {
+            double sum_m = 0.0;
+            for (int y = 0; y < 19; y++) {
+                sum_m += temp_site[y * 12 + m];
+            }
+            clim[m] = sum_m / 19.0;
+        }
+
+        double T_daily[365];
+        for (int d = 0; d < 365; d++) {
+            double pos = d * 11.0 / 364.0;
+            int idx = (int)pos;
+            if (idx >= 11) idx = 10;
+            double frac = pos - idx;
+            T_daily[d] = clim[idx] + frac * (clim[idx + 1] - clim[idx]);
+        }
+
+        // 2. Calcul du DHW (fenêtre glissante de 84 jours = 12 semaines)
+        double MMM = T_crit[s] - 1.0;
+        for (int d = 0; d < 365; d++) {
+            int start = (d - 83 > 0) ? (d - 83) : 0;
+            double sum_curr = 0.0, sum_p2 = 0.0, sum_p4 = 0.0;
+
+            for (int j = start; j <= d; j++) {
+                if (T_daily[j] >= T_crit[s])       sum_curr += (T_daily[j] - MMM);
+                if (T_daily[j] + 2.0 >= T_crit[s]) sum_p2   += (T_daily[j] + 2.0 - MMM);
+                if (T_daily[j] + 4.0 >= T_crit[s]) sum_p4   += (T_daily[j] + 4.0 - MMM);
+            }
+
+            fprintf(file_dhw, "%s,%.2f,%d,%.6f,%.6f,%.6f\n",
+                    sites[s], MMM, d, sum_curr / 7.0, sum_p2 / 7.0, sum_p4 / 7.0);
+        }
 
         // Loop over the two coral genera:
         for (int g = 0; g < 2; g++) { 
@@ -111,7 +157,9 @@ if (length_eilat == 228 && length_alwajh == 228) {
                     fclose(file_k);
                     fclose(file_curves);
                     fclose(file_errors);
-
+                    fclose(file_scenarios);
+                    fclose(file_dhw);
+                
                     return 1;
                 }
                 
@@ -147,7 +195,27 @@ if (length_eilat == 228 && length_alwajh == 228) {
                 double simulated = ODE_solver(A0, r, best_k, T_ref, temperatures[t], dt, n);
                 
                 // Export measured and simulated densities for plotting in Python:
-                fprintf(file_curves,"%s,%s,%.2f,%.6f,%.6f\n", sites[s], species[g], temperatures[t], only_dens[t], simulated); 
+                fprintf(file_curves,"%s,%s,%.2f,%.6f,%.6f\n", sites[s], species[g], temperatures[t], only_dens[t], simulated);
+            }
+
+            // Simulation annuelle réutilisant directement T_daily[d] (pas = 24 h):
+            double A_curr = A0, A_p2 = A0, A_p4 = A0;
+            double dt_day = 24.0;
+
+            for (int d = 0; d < 365; d++) {
+                double stress_curr = (T_daily[d] > T_ref) ? (T_daily[d] - T_ref) : 0.0;
+                double stress_p2   = (T_daily[d] + 2.0 > T_ref) ? (T_daily[d] + 2.0 - T_ref) : 0.0;
+                double stress_p4   = (T_daily[d] + 4.0 > T_ref) ? (T_daily[d] + 4.0 - T_ref) : 0.0;
+
+                A_curr += dt_day * (r * A_curr * (1.0 - A_curr / A0) - best_k * stress_curr * A_curr);
+                A_p2   += dt_day * (r * A_p2   * (1.0 - A_p2   / A0) - best_k * stress_p2   * A_p2);
+                A_p4   += dt_day * (r * A_p4   * (1.0 - A_p4   / A0) - best_k * stress_p4   * A_p4);
+
+                if (A_curr < 0.0) A_curr = 0.0;
+                if (A_p2   < 0.0) A_p2   = 0.0;
+                if (A_p4   < 0.0) A_p4   = 0.0;
+
+                fprintf(file_scenarios, "%s,%s,%d,%.6f,%.6f,%.6f\n", sites[s], species[g], d, A_curr, A_p2, A_p4);
             }
         }
     }
@@ -155,10 +223,12 @@ if (length_eilat == 228 && length_alwajh == 228) {
     fclose(file_k);
     fclose(file_curves);
     fclose(file_errors);
+    fclose(file_scenarios);
 
     return 0;
 }
 }
+
 
     
 

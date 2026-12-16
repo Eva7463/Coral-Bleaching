@@ -19,9 +19,9 @@ double ODE_solver(double A0, double r, double k, double T_crit, double T, double
         double dA_dt;
 
         if (T > T_crit) {
-            dA_dt = r * A - k * (T - T_crit) * A; // Growth and bleaching effect
+            dA_dt = r * A * (1 - A/A0) - k * (T - T_crit) * A; // Growth and bleaching effect
         } else {
-            dA_dt = r * A; // Only growth effect, when T has not reached T_threshold
+            dA_dt = r * A * (1 - A/A0); // Only growth effect, when T has not reached T_threshold
         }
 
         A += dA_dt * dt; // Update symbiont density using Euler's method
