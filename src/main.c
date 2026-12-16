@@ -58,7 +58,12 @@ if (length_eilat == 228 && length_alwajh == 228) {
     // Time step for the numerical integration:
     double dt = duration / n; 
     // Fraction of remaining symbionts below which the coral is considered bleached:
-    double fraction_remaining = 0.4; 
+    double fraction_remaining = 0.2;
+
+    double duration_bleaching = 72.0; 
+
+    // Number of time steps:
+    int n_bleaching = (int)(duration_bleaching/dt); 
 
     // Store the calibrated thermal sensitivity coefficient for each site and coral genus:
     FILE *file_k = fopen("results/calibrated_k.csv", "w"); 
@@ -190,13 +195,13 @@ if (length_eilat == 228 && length_alwajh == 228) {
             fprintf(file_k, "%s,%s,%.6f\n", sites[s], species[g], best_k); 
 
             // Determine the bleaching temperature:
-            double T_bleaching = bleaching(A0, r, best_k, T_crit[s], dt, n, fraction_remaining); 
+            double T_bleaching = bleaching(A0, r, best_k, T_crit[s], dt, n_bleaching, fraction_remaining); 
 
             // Calculate the temperature difference relative to the critical temperature Tcrit
             double delta_T = T_bleaching -  T_crit[s]; 
 
-            printf("Bleaching temperature: %.2f C\n", T_bleaching);
-            printf("Temperature difference: %.2f C\n", delta_T);
+            printf("%s - %s: Bleaching temperature = %.2f C\n", sites[s], species[g], T_bleaching);
+            printf("%s - %s: Temperature difference = %.2f C\n", sites[s], species[g], delta_T);
 
             // Simulated algae densities at each experimental temperature using the calibrated k value:
             for (int t = 0; t < 4; t++) {

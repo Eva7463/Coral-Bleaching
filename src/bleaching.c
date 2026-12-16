@@ -6,6 +6,7 @@
 
 double bleaching(double A0, double r, double k, double T_threshold, double dt, int n, double fraction_remaining) {
 
+
     // Calculate the critical algae density below which the coral is considered bleached.
     // The fraction of remaining algae is defined in main.c.
     double A_crit = fraction_remaining * A0;

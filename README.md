@@ -68,6 +68,6 @@ OpenAI was used to assist with the following parts of our coding :
 
 - find_k.c : For the calibration of k, the idea to calibrate the k-values using our differential equations came from the authors, but ChatGPT was used determining the range of k-values to test them in the function and the increment of 10^⁻4 used for the calibration.  
 
-- bleaching.c : ChatGPT gave the idea to set A_crit = fraction_remaining * A0. The threshold at which corals suffer of bleaching was set(?) by the authors.
+- bleaching.c : ChatGPT gave the idea to set A_crit = fraction_remaining * A0. The threshold at which corals suffer of bleaching was set by the authors.
 
  
