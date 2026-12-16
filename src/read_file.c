@@ -15,7 +15,7 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
 
     // Check whether opening the file was successful
     if (file == NULL) {
-        fprintf(stderr, "erreur\n");
+        fprintf(stderr, "error\n", fileName);
         exit(1);
     }
 
@@ -37,9 +37,9 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
 
                 // Increment the number of stored values 
                 n++;
+            }
         }
     }
-}
 
     // Read historical temperatures in Al Wajh
     if (strcmp(type, "temperature Al Wajh") == 0) {
@@ -47,6 +47,30 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
 
             // Ignore the first three columns and extract the temperatures in Al Wajh
             if (sscanf(buffer, "%*s %*d %*f %lf", &table[n]) == 1) {
+                n++;
+            }
+        }
+    }
+
+    // Read daily sea surface temperatures in Eilat (comma-separated)
+    if (strcmp(type, "daily Eilat") == 0) {
+        int year;
+        double temp;
+        while (n < length && fgets(buffer, sizeof(buffer), file) != NULL) {
+            if (sscanf(buffer, "%*[^,],%d,%lf", &year, &temp) == 2 && year == 2015) {
+                table[n] = temp;
+                n++;
+            }
+        }
+    }
+
+    // Read daily sea surface temperatures in Al Wajh (comma-separated)
+    if (strcmp(type, "daily Al Wajh") == 0) {
+        int year;
+        double temp;
+        while (n < length && fgets(buffer, sizeof(buffer), file) != NULL) {
+            if (sscanf(buffer, "%*[^,],%d,%*f,%lf", &year, &temp) == 2 && year == 2015) {
+                table[n] = temp;
                 n++;
             }
         }

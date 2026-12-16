@@ -82,7 +82,7 @@ for i, site in enumerate(sites):
 
         ax.set_title(f"{site} - {genus}")
         ax.set_xlabel("Day of the year")
-        ax.set_ylabel("Symbiont density")
+        ax.set_ylabel(r"Symbiont density ($\mathrm{cells/cm^2}$)")
         ax.legend()
         ax.grid(alpha=0.3)
 

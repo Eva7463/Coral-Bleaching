@@ -16,9 +16,15 @@
 
 int main(int argc, char * argv[]) { //pas juste mettre int main(void)?
 
-// Arrays used to store historical monthly sea surface temperatures:
+// Arrays used to store historical monthly or daily sea surface temperatures:
 double temp_eilat[500]; 
 double temp_alwajh[500];
+double daily_eilat[10000];
+double daily_alwajh[10000];
+
+// read daily sea surface temperature for Eilat and Al Wajh, from 2000 to 2018
+int n_days_eilat = read_file("data/daily_temp.csv", daily_eilat, 10000, "daily Eilat", NULL, NULL, 0.0);
+int n_days_alwajh = read_file("data/daily_temp.csv", daily_alwajh, 10000, "daily Al Wajh", NULL, NULL, 0.0);
 
 // Read monthly sea surface temperatures for both sites, from 2000 to 2018:
 int length_eilat = read_file("data/data_temp.csv", temp_eilat, 500, "temperature Eilat", NULL, NULL, 0.0);
@@ -27,6 +33,8 @@ int length_alwajh = read_file("data/data_temp.csv", temp_alwajh, 500, "temperatu
 
 printf("Number of Eilat temperatures: %d\n", length_eilat);
 printf("Number of Al Wajh temperatures: %d\n", length_alwajh);
+printf("Number of daily Eilat temperatures: %d\n", n_days_eilat);
+printf("Number of daily Al Wajh temperatures: %d\n", n_days_alwajh);
 
 // ajouter si les températures sont pas les bonnes ?
 
@@ -106,40 +114,28 @@ if (length_eilat == 228 && length_alwajh == 228) {
     // Loop over the two sites:
     for (int s = 0; s < 2; s++) {
 
-        // 1. Climatologie mensuelle et températures journalières interpolées sur 365 jours
-        double *temp_site = (s == 0) ? temp_eilat : temp_alwajh;
-        double clim[12];
-        for (int m = 0; m < 12; m++) {
-            double sum_m = 0.0;
-            for (int y = 0; y < 19; y++) {
-                sum_m += temp_site[y * 12 + m];
-            }
-            clim[m] = sum_m / 19.0;
-        }
+        // daily temperature for current site
+        double *T_daily = (s == 0) ? daily_eilat : daily_alwajh;
+        int n_days = (s == 0) ? n_days_eilat : n_days_alwajh;
 
-        double T_daily[365];
-        for (int d = 0; d < 365; d++) {
-            double pos = d * 11.0 / 364.0;
-            int idx = (int)pos;
-            if (idx >= 11) idx = 10;
-            double frac = pos - idx;
-            T_daily[d] = clim[idx] + frac * (clim[idx + 1] - clim[idx]);
-        }
-
-        // 2. Calcul du DHW (fenêtre glissante de 84 jours = 12 semaines)
+        // calculating DHW (84 days, 12 weeks rolling window)
         double MMM = T_crit[s] - 1.0;
-        for (int d = 0; d < 365; d++) {
+        for (int d = 0; d < n_days; d++) {
             int start = (d - 83 > 0) ? (d - 83) : 0;
             double sum_curr = 0.0, sum_p2 = 0.0, sum_p4 = 0.0;
 
             for (int j = start; j <= d; j++) {
-                if (T_daily[j] >= T_crit[s])       sum_curr += (T_daily[j] - MMM);
-                if (T_daily[j] + 2.0 >= T_crit[s]) sum_p2   += (T_daily[j] + 2.0 - MMM);
-                if (T_daily[j] + 4.0 >= T_crit[s]) sum_p4   += (T_daily[j] + 4.0 - MMM);
+                if (T_daily[j] >= T_crit[s]) {
+                    sum_curr += (T_daily[j] - MMM);
+                }
+                if (T_daily[j] + 2.0 >= T_crit[s]) {
+                    sum_p2 += (T_daily[j] + 2.0 - MMM);
+                }
+                if (T_daily[j] + 4.0 >= T_crit[s]) {
+                    sum_p4 += (T_daily[j] + 4.0 - MMM);
+                }
             }
-
-            fprintf(file_dhw, "%s,%.2f,%d,%.6f,%.6f,%.6f\n",
-                    sites[s], MMM, d, sum_curr / 7.0, sum_p2 / 7.0, sum_p4 / 7.0);
+            fprintf(file_dhw, "%s,%.2f,%d,%.6f,%.6f,%.6f\n", sites[s], MMM, d, sum_curr / 7.0, sum_p2 / 7.0, sum_p4 / 7.0);
         }
 
         // Loop over the two coral genera:
@@ -217,7 +213,7 @@ if (length_eilat == 228 && length_alwajh == 228) {
             double A_curr = A0, A_p2 = A0, A_p4 = A0;
             double dt_day = 24.0;
 
-            for (int d = 0; d < 365; d++) {
+            for (int d = 0; d < n_days; d++) {
                 double stress_curr = (T_daily[d] > T_ref) ? (T_daily[d] - T_ref) : 0.0;
                 double stress_p2   = (T_daily[d] + 2.0 > T_ref) ? (T_daily[d] + 2.0 - T_ref) : 0.0;
                 double stress_p4   = (T_daily[d] + 4.0 > T_ref) ? (T_daily[d] + 4.0 - T_ref) : 0.0;
@@ -241,6 +237,8 @@ if (length_eilat == 228 && length_alwajh == 228) {
     fclose(file_scenarios);
 
     return 0;
+} else {
+    printf("Error: unexpected number of temperature records.\n");
 }
 }
 
