@@ -58,7 +58,7 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
         int year;
         double temp;
         while (n < length && fgets(buffer, sizeof(buffer), file) != NULL) {
-            if (sscanf(buffer, "%*[^,],%d,%lf", &year, &temp) == 2 && year == 2015) {
+            if (sscanf(buffer, "%*[^,],%d,%lf", &year, &temp) == 2 && year == SIMULATION_YEAR) {
                 table[n] = temp;
                 n++;
             }
@@ -70,7 +70,7 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
         int year;
         double temp;
         while (n < length && fgets(buffer, sizeof(buffer), file) != NULL) {
-            if (sscanf(buffer, "%*[^,],%d,%*f,%lf", &year, &temp) == 2 && year == 2015) {
+            if (sscanf(buffer, "%*[^,],%d,%*f,%lf", &year, &temp) == 2 && year == SIMULATION_YEAR) {
                 table[n] = temp;
                 n++;
             }

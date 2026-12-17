@@ -50,13 +50,32 @@ Describe the operating system, programs (MATLAB/Python/C), version numbers, and 
 
 Describe how the C program should be compiled (using gcc or mex). The executable or shared object file can be placed in the "bin/" directory.
 
-To compile the C program, open a new terminal in the Coral-Bleaching folder and run this command: gcc src/*.c  -o main -lm
+To compile the C program, open a new terminal in the Coral-Bleaching folder and run this command:
+
+```bash
+mkdir -p bin results
+gcc src/*.c -o bin/main -lm
+```
 
 ### Execute
 
 Describe how the program should be executed. Ideally, it will be automated to one line of code in a terminal running Bash (e.g., `matlab -batch src/myscript`), with the outputs generated to "results/".
 
-Once the program is compiled, run this command:  ./main && python3 src/plot_results.py. This command will run the calcul read the CSV files and generate the figures. All output files will be generated to “results/”. 
+Once the program is compiled, run this command:  
+
+```bash
+mkdir -p results && ./bin/main && python3 src/DHW.py && python3 src/scenario.py && python3 src/plot_results.py
+```
+
+This command will run the calcul read the CSV files and generate the figures. All output files will be generated to “results/”.
+
+Alternatively, you can compile and run the full pipeline in one step using the provided script:
+
+```bash
+bash run.sh
+```
+
+This runs the calculations, reads the generated CSV files, and saves all output files and figures to `results/`.
 
 ## Contributors
 

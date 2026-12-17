@@ -1,4 +1,4 @@
-// Constants of the model: every fixed value used in main.c is defined here, in one place.
+// Constants of the model: every fixed value
 
 #ifndef CONSTANTS_H
 #define CONSTANTS_H
@@ -29,6 +29,9 @@
 #define NUM_YEARS 19
 #define MONTHS_PER_YEAR 12
 #define MONTHLY_TEMPS_EXPECTED (NUM_YEARS * MONTHS_PER_YEAR)
+
+// Year of the daily temperatures used for the DHW and the annual simulation:
+#define SIMULATION_YEAR 2015
 
 // Time conversion:
 #define HOURS_PER_DAY 24.0
@@ -64,5 +67,11 @@
 
 // Fraction of remaining symbionts below which the coral is considered bleached:
 #define BLEACHING_THRESHOLD 0.2
+
+// Search of the bleaching temperature: first temperature tested, step between two tested temperatures (in [°C]) and number of steps.
+// The last temperature tested is BLEACHING_T_MIN + BLEACHING_T_STEPS * BLEACHING_T_STEP = 39°C:
+#define BLEACHING_T_MIN 30.0
+#define BLEACHING_T_STEP 0.01
+#define BLEACHING_T_STEPS 900
 
 #endif
