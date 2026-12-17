@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "ODE_solver.h"
+#define TARGET_YEAR 2015    // Reference year (can be changed)
 
 // Inspired by the solution of the "les séismes" exercise
 int read_file(char * fileName, double * table, int length, char *type, char *site, char *species, double temperature) {
@@ -15,7 +15,7 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
 
     // Check whether opening the file was successful
     if (file == NULL) {
-        fprintf(stderr, "error\n");
+        fprintf(stderr, "Error opening %s\n", fileName);
         exit(1);
     }
 
@@ -25,7 +25,7 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
     // Buffer is used to store temporarily the lines of the file
     char buffer[500];
 
-    // 1 bloc of code for Eilat and one for Al Wajh
+    // 1 block of code for Eilat and one for Al Wajh
     // Read historical sea surface temperatures in Eilat
     if (strcmp(type, "temperature Eilat") == 0) {
 
@@ -57,7 +57,7 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
         int year;
         double temp;
         while (n < length && fgets(buffer, sizeof(buffer), file) != NULL) {
-            if (sscanf(buffer, "%*[^,],%d,%lf", &year, &temp) == 2 && year == 2015) {
+            if (sscanf(buffer, "%*[^,],%d,%lf", &year, &temp) == 2 && year == TARGET_YEAR) {
                 table[n] = temp;
                 n++;
             }
@@ -69,7 +69,7 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
         int year;
         double temp;
         while (n < length && fgets(buffer, sizeof(buffer), file) != NULL) {
-            if (sscanf(buffer, "%*[^,],%d,%*f,%lf", &year, &temp) == 2 && year == 2015) {
+            if (sscanf(buffer, "%*[^,],%d,%*f,%lf", &year, &temp) == 2 && year == TARGET_YEAR) {
                 table[n] = temp;
                 n++;
             }
@@ -91,7 +91,7 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
             // Extract the first value, use the comma as the separator
             char *token = strtok(buffer, ",");
 
-            // Split the lines into its colums
+            // Split the lines into its columns
             while (token != NULL && i < 11) {
                 columns[i] = token;
                 i++;
@@ -100,21 +100,21 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
                 token = strtok(NULL, ",");
             }
 
-        // Check that 11 columns have been extracted
-        if (i == 11) {
+            // Check that 11 columns have been extracted
+            if (i == 11) {
 
-            // Select only the rows corresponding to the asked site, species and temperature
-            if (strcmp(columns[3], site) == 0 &&
-                strcmp(columns[5], species) == 0 &&
-                atof(columns[4]) == temperature) {
+                // Select only the rows corresponding to the asked site, species and temperature
+                if (strcmp(columns[3], site) == 0 &&
+                    strcmp(columns[5], species) == 0 &&
+                    atof(columns[4]) == temperature) {
                 
-                // Convert the density into a numerical value, store it in the output array
-                table[n] = atof(columns[9]);
-                n++;
+                    // Convert the density into a numerical value, store it in the output array
+                    table[n] = atof(columns[9]);
+                    n++;
+                }
             }
         }
     }
-}
 
     // Close the file after reading
     fclose(file);

@@ -81,7 +81,7 @@ for i, site in enumerate(sites):
         dens_p4 = [100.0 * x / a0 for x in dens_p4]
 
         ax = axes[i, j]
-        ax.plot(days_s, dens_curr, "-", label="Current climate")
+        ax.plot(days_s, dens_curr_s, "-", label="Current climate")
         ax.plot(days_s, dens_p2, "--", label="Scenario +2°C")
         ax.plot(days_s, dens_p4, ":", label="Scenario +4°C")
 

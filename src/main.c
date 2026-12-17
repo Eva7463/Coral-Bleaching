@@ -89,7 +89,7 @@ if (length_eilat == 228 && length_alwajh == 228) {
         if (file_curves != NULL) fclose(file_curves);
         if (file_errors != NULL) fclose(file_errors); 
         if (file_scenarios != NULL) fclose(file_scenarios); 
-        if (file_dhw != NULL) fclose(file_scenarios); 
+        if (file_dhw != NULL) fclose(file_dhw); 
 
         return 1;
     }
