@@ -82,15 +82,16 @@ if (length_eilat == MONTHLY_TEMPS_EXPECTED && length_alwajh == MONTHLY_TEMPS_EXP
     FILE *file_dhw = fopen(RESULTS_DHW, "w");
 
     // Check that all files have opened successfully:
-    if (file_k == NULL || file_curves == NULL || file_errors == NULL) {
+    if (file_k == NULL || file_curves == NULL || file_errors == NULL ||
+        file_scenarios == NULL || file_dhw == NULL) {
         printf("Error opening output files\n");
 
         // Close successfully opened files before exiting:
         if (file_k != NULL) fclose(file_k);
         if (file_curves != NULL) fclose(file_curves);
         if (file_errors != NULL) fclose(file_errors); 
-        if (file_scenarios != NULL) fclose(file_scenarios); 
-        if (file_dhw != NULL) fclose(file_scenarios); 
+        if (file_scenarios != NULL) fclose(file_scenarios);
+        if (file_dhw != NULL) fclose(file_dhw); 
 
         return 1;
     }
