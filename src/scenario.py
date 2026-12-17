@@ -1,10 +1,13 @@
+# Plot the different temperature scenarios to visualize how coral bleaching looks over a year accroding to our model
+
 import csv
 import matplotlib.pyplot as plt
 
+# Get the temperatures calculated in main.c:
 with open("results/scenarios.csv", "r", encoding="utf-8-sig") as f:
     scenarios = list(csv.DictReader(f))
 
-# Récupère les sites et espèces dans l'ordre du fichier CSV
+# Get the sites and genera in the order of the CSV file:
 sites: list[str] = []
 species: list[str] = []
 for row in scenarios:
@@ -13,12 +16,13 @@ for row in scenarios:
     if row["Species"] not in species:
         species.append(row["Species"])
 
-# Définition des deux graphiques séparés à produire
+# The two different scenarios we want to plot:
 figures_to_plot = [
     ("Plus2", "Scenario +2°C", "results/simulation_plus2.png"),
     ("Plus4", "Scenario +4°C", "results/simulation_plus4.png"),
 ]
 
+# Generate one 2x2 figure per warming scenario:
 for col_name, scenario_label, output_path in figures_to_plot:
     fig, axes = plt.subplots(2, 2, figsize=(11, 8))
 
@@ -34,6 +38,7 @@ for col_name, scenario_label, output_path in figures_to_plot:
                     dens_curr.append(float(row["Current"]))
                     dens_scen.append(float(row[col_name]))
 
+            # Normalize to percentage to compare densiteis on the same scale
             a0 = dens_curr[0]
             dens_curr = [100.0 * x / a0 for x in dens_curr]
             dens_scen = [100.0 * x / a0 for x in dens_scen]
@@ -44,9 +49,9 @@ for col_name, scenario_label, output_path in figures_to_plot:
 
             ax.set_title(f"{site} - {genus}")
             ax.set_xlabel("Day of the year")
-            ax.axhline(20.0, color="red", linestyle=":", alpha=0.7, label="Bleaching threshold (20%)")
+            ax.axhline(20.0, color="red", linestyle=":", label="Bleaching threshold (20%)") # Put bleaching threshold in the graph at 20%
             ax.set_ylabel("Symbiont density (% of initial)")
-            ax.set_ylim(-5, 105)
+            ax.set_ylim(-5, 105)    # Start before 0 and end after 100 to see the lines better
             ax.legend()
             ax.grid(alpha=0.3)
 
@@ -54,7 +59,7 @@ for col_name, scenario_label, output_path in figures_to_plot:
     plt.savefig(output_path, dpi=300)
     plt.show()
 
-# 2. Graphique 2 : Densité de symbiotes sur 365 jours (les 3 scénarios réunis)
+# Graph showing the three scenarios together:
 fig, axes = plt.subplots(2, 2, figsize=(11, 8))
 
 for i, site in enumerate(sites):
@@ -84,15 +89,10 @@ for i, site in enumerate(sites):
         ax.set_xlabel("Day of the year")
         ax.set_ylabel("Symbiont density (% of initial)")
         ax.set_ylim(-5, 105)
-        ax.axhline(20.0, color="red", linestyle="-.", alpha=0.7, label="Bleaching threshold (20%)")
+        ax.axhline(20.0, color="red", linestyle="-.", label="Bleaching threshold (20%)")
         ax.legend()
         ax.grid(alpha=0.3)
 
 plt.tight_layout()
 plt.savefig("results/simulation_scenarios.png", dpi=300)
 plt.show()
-
-# aussi intéressant de modéliser l'année la plus chaude de nos données?
-# changer unités graph pour que ça soit cohérent
-# !!!! changer T_crit, trouver comment utiliser fonction critical_T.c
-# USE ODE_SOLVER

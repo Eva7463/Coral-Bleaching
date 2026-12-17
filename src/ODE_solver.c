@@ -1,4 +1,4 @@
-// function to solve the ODE equation for algae density present in the coral
+// Function to solve the ODE equation for algae density present in the coral
 
 // A0 = value of symbiont density in a healthy host
 // r = daily growth rate of zooxhantellae

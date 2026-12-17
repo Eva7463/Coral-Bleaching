@@ -20,27 +20,27 @@ for row in dhw_data:
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
 
 for i, site_name in enumerate(sites):
-    days: list[int] = []
-    dhw_curr: list[float] = []
+    days: list[int] = []        # Will contain the number of each day
+    dhw_curr: list[float] = []  # Will contain the DHW values of the current scenario (2015)
     dhw_p2: list[float] = []
     dhw_p4: list[float] = []
-    mmm = 0.0
+    mmm = 0.0       # Initialize Maximum Monthly Mean
 
     for row in dhw_data:
-        if row["Site"] == site_name:
-            mmm = float(row["MMM"])
+        if row["Site"] == site_name:    # Treat only the lines corresponding to the current site
+            mmm = float(row["MMM"])     
             days.append(int(row["Day"]))
             dhw_curr.append(float(row["Current"]))
             dhw_p2.append(float(row["Plus2"]))
             dhw_p4.append(float(row["Plus4"]))
 
     ax = axes[i]
-    ax.plot(days, dhw_curr, "-", label="Current climate")
+    ax.plot(days, dhw_curr, "-", label="Current climate")   # Trace the current climate curve
     ax.plot(days, dhw_p2, "--", label="Scenario +2°C")
     ax.plot(days, dhw_p4, ":", label="Scenario +4°C")
 
-    ax.axhline(4.0, color="orange", linestyle="-.", alpha=0.7, label="DHW = 4 (Bleaching)")
-    ax.axhline(8.0, color="red", linestyle="-.", alpha=0.7, label="DHW = 8 (Mortality)")
+    ax.axhline(4.0, color="orange", linestyle="-.", label="DHW = 4 (Bleaching)")    # Set the visual aspect of the line
+    ax.axhline(8.0, color="red", linestyle="-.", label="DHW = 8 (Mortality)")
 
     ax.set_title(f"{site_name} (MMM = {mmm:.2f}°C)")
     ax.set_xlabel("Day of the year")
@@ -48,6 +48,6 @@ for i, site_name in enumerate(sites):
     ax.legend()
     ax.grid(alpha=0.3)
 
-plt.tight_layout()
+plt.tight_layout()      # Keep figures and labels from overlapping
 plt.savefig("results/dhw_scenarios.png", dpi=300)
 plt.show()
