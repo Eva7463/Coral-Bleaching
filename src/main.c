@@ -14,6 +14,11 @@
 #include "bleaching.h"
 #include "constants.h"
 
+// Thermal stress: number of degrees above the threshold (0 if the temperature is below the threshold):
+double calculate_thermal_stress(double temperature, double threshold) {
+    return (temperature > threshold) ? (temperature - threshold) : 0.0;
+}
+
 int main(void) {
 
 // Store historical monthly or daily sea surface temperatures in arrays:
@@ -90,7 +95,7 @@ if (length_eilat == MONTHLY_TEMPS_EXPECTED && length_alwajh == MONTHLY_TEMPS_EXP
         if (file_k != NULL) fclose(file_k);
         if (file_curves != NULL) fclose(file_curves);
         if (file_errors != NULL) fclose(file_errors); 
-        if (file_scenarios != NULL) fclose(file_scenarios);
+        if (file_scenarios != NULL) fclose(file_scenarios); 
         if (file_dhw != NULL) fclose(file_dhw); 
 
         return 1;
@@ -203,9 +208,9 @@ if (length_eilat == MONTHLY_TEMPS_EXPECTED && length_alwajh == MONTHLY_TEMPS_EXP
             double dt_day = HOURS_PER_DAY;
 
             for (int d = 0; d < n_days; d++) {
-                double stress_curr = (T_daily[d] > T_ref) ? (T_daily[d] - T_ref) : 0.0;             // Check whether T is above critical T
-                double stress_p2   = (T_daily[d] + WARMING_PLUS2 > T_ref) ? (T_daily[d] + WARMING_PLUS2 - T_ref) : 0.0;
-                double stress_p4   = (T_daily[d] + WARMING_PLUS4 > T_ref) ? (T_daily[d] + WARMING_PLUS4 - T_ref) : 0.0;
+                double stress_curr = calculate_thermal_stress(T_daily[d], T_ref);                  // Check whether T is above critical T
+                double stress_p2   = calculate_thermal_stress(T_daily[d] + WARMING_PLUS2, T_ref);
+                double stress_p4   = calculate_thermal_stress(T_daily[d] + WARMING_PLUS4, T_ref);
 
                 A_curr += dt_day * (r * A_curr * (1.0 - A_curr / A0) - best_k * stress_curr * A_curr);  // Calculate concentration algae, same method as ODE solver but the function is not used as our dt for k and this are too different
                 A_p2   += dt_day * (r * A_p2   * (1.0 - A_p2   / A0) - best_k * stress_p2   * A_p2);
@@ -232,6 +237,3 @@ if (length_eilat == MONTHLY_TEMPS_EXPECTED && length_alwajh == MONTHLY_TEMPS_EXP
     return 1;
 }
 }
-
-    
-
