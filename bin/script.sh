@@ -1,0 +1,1 @@
+% mkdir -p results && gcc src/*.c -o main -lm && ./main && python3 src/DHW.py && python3 src/scenario.py && python3 src/plot_results.py
