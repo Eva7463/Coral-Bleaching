@@ -17,7 +17,11 @@ double find_k(double *only_dens, double *temperatures, double T_Threshold, doubl
     double best_k = 0.0;
     double RMSE_best_k = INFINITY; 
 
-    for (double k = 0; k < 2.0; k += 1e-4) {
+    // Test K_STEPS + 1 values of k, from 0 to K_STEPS * K_STEP included.
+    // The loop counter is an integer and k is calculated from it: adding K_STEP to a double at each
+    // iteration would accumulate rounding errors, and the number of iterations would not be reliable.
+    for (int step = 0; step <= K_STEPS; step++) {
+        double k = step * K_STEP;
 
         // For each k, reset the sum of squared errors
         double square = 0; // the sum of squared errors

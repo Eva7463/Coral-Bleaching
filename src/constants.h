@@ -1,4 +1,4 @@
-// Constants of the model: every fixed value
+// Constants of the model: every fixed value used in main.c is defined here, in one place.
 
 #ifndef CONSTANTS_H
 #define CONSTANTS_H
@@ -61,6 +61,11 @@
 
 // Number of time steps used in Euler's method:
 #define EULER_STEPS 1800
+
+// Calibration of k: step between two tested values, and number of steps.
+// The values tested go from 0 to K_STEPS * K_STEP = 2.0:
+#define K_STEP 1e-4
+#define K_STEPS 20000
 
 // Duration of the hypothetic heat exposure used to find the bleaching temperature, in hours:
 #define BLEACHING_DURATION 72.0
