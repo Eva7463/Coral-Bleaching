@@ -15,7 +15,7 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
 
     // Check whether opening the file was successful
     if (file == NULL) {
-        fprintf(stderr, "error\n", fileName);
+        fprintf(stderr, "error\n");
         exit(1);
     }
 
