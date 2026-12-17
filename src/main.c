@@ -27,7 +27,7 @@ double temp_alwajh[MAX_MONTHLY_TEMPS];
 double daily_eilat[MAX_DAILY_TEMPS];
 double daily_alwajh[MAX_DAILY_TEMPS];
 
-// Read daily sea surface temperature for Eilat and Al Wajh, from 2000 to 2018:
+// Read daily sea surface temperature for Eilat and Al Wajh, for the year SIMULATION_YEAR only (the file covers 2000 to 2018):
 int n_days_eilat = read_file(DATA_DAILY_TEMP, daily_eilat, MAX_DAILY_TEMPS, "daily Eilat", NULL, NULL, 0.0);
 int n_days_alwajh = read_file(DATA_DAILY_TEMP, daily_alwajh, MAX_DAILY_TEMPS, "daily Al Wajh", NULL, NULL, 0.0);
 
