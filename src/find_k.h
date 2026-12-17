@@ -3,6 +3,6 @@
 
 #include <stdio.h> 
 
-double find_k(double *only_dens, double T_Threshold, double r, double dt, int n, FILE *error_file, char *site, char *species); // vérifier error_file, site pour savoir à quel site correspond les erreurs
+double find_k(double *only_dens, double *temperatures, double T_Threshold, double r, double dt, int n, FILE *error_file, char *site, char *species); // vérifier error_file, site pour savoir à quel site correspond les erreurs
 
 #endif  

@@ -177,7 +177,7 @@ if (length_eilat == MONTHLY_TEMPS_EXPECTED && length_alwajh == MONTHLY_TEMPS_EXP
             double T_ref = T_crit[s]; 
 
             // Calibrate the thermal sensitivity coefficient k, by minimizing the RMSE between measured and simulated algae densities:
-            double best_k = find_k(only_dens, T_ref, r, dt, n, file_errors, sites[s], species[g]);
+            double best_k = find_k(only_dens, temperatures, T_ref, r, dt, n, file_errors, sites[s], species[g]);
 
             printf("%s - %s: k = %.6f\n", sites[s], species[g], best_k); 
 

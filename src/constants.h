@@ -1,4 +1,4 @@
-// Constants of the model: every fixed value used in main.c
+// Constants of the model: every fixed value used in main.c is defined here, in one place.
 
 #ifndef CONSTANTS_H
 #define CONSTANTS_H
@@ -14,9 +14,6 @@
 #define RESULTS_ERRORS "results/errors.csv"
 #define RESULTS_SCENARIOS "results/scenarios.csv"
 #define RESULTS_DHW "results/dhw.csv"
-
-// Year we want to analyse (2000-2018):
-#define TARGET_YEAR 2015
 
 // Maximum number of values that the arrays can store:
 #define MAX_MONTHLY_TEMPS 500
@@ -37,7 +34,7 @@
 #define HOURS_PER_DAY 24.0
 #define DAYS_PER_WEEK 7.0
 
-// Temperatures used in the experiments, in [°C]:
+// Temperatures used in the experiments, in [°C] (the first one is the reference):
 #define EXPERIMENT_TEMPS {30.0, 33.0, 36.0, 39.0}
 
 // Thermal threshold: Tcrit = MMM + MMM_OFFSET, in [°C]:
@@ -49,6 +46,9 @@
 // Warming scenarios, in [°C] added to the daily temperatures:
 #define WARMING_PLUS2 2.0
 #define WARMING_PLUS4 4.0
+
+// Number of scenarios simulated (current, +2°C, +4°C):
+#define NUM_SCENARIOS 3
 
 // Growth rate of the symbionts, per hour:
 #define GROWTH_RATE (0.05 / HOURS_PER_DAY)

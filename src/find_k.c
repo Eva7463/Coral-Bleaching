@@ -7,8 +7,9 @@
 #include "ODE_solver.h"
 #include <math.h>
 #include "find_k.h"
+#include "constants.h"
 
-double find_k(double *only_dens, double T_Threshold, double r, double dt, int n, FILE *error_file, char *site, char *species) {
+double find_k(double *only_dens, double *temperatures, double T_Threshold, double r, double dt, int n, FILE *error_file, char *site, char *species) {
     // Use the mean measured algae density at 30°C as the initial reference density
     double A0 = only_dens[0];
 
@@ -18,25 +19,23 @@ double find_k(double *only_dens, double T_Threshold, double r, double dt, int n,
 
     for (double k = 0; k < 2.0; k += 1e-4) {
 
-        // For each k, reset the density index and the sum of squared errors
-        int i = 0;
+        // For each k, reset the sum of squared errors
         double square = 0; // the sum of squared errors
 
         // Loop over the four experimental temperatures (30, 33, 36 and 39 °C).
-        for (int T = 30; T < 40; T += 3) {
+        for (int i = 0; i < NUM_TEMPERATURES; i++) {
 
             // Calculate the final algae density, using Euler's method
-            double A_fin_calc = ODE_solver(A0, r, k, T_Threshold, T, dt, n);
+            double A_fin_calc = ODE_solver(A0, r, k, T_Threshold, temperatures[i], dt, n);
 
             // Use the mean measured algae density at the corresponding temperature (will be calculated in main)
             double A_fin_data = only_dens[i];
             
             // Sum the squared differences between simulated and measured densities (will be used in RMSE formula)
             square = square + (A_fin_calc - A_fin_data)*(A_fin_calc - A_fin_data);
-            i++;
         }
 
-        double RMSE_k = sqrt(square/4.0);
+        double RMSE_k = sqrt(square/NUM_TEMPERATURES);
 
         // Export the RMSE for each tested k to the CSV file
         fprintf(error_file, "%s,%s,%.6f,%.6f\n", site, species, k, RMSE_k);
