@@ -60,6 +60,9 @@ if (length_eilat == MONTHLY_TEMPS_EXPECTED && length_alwajh == MONTHLY_TEMPS_EXP
     // Temperatures used in the experiments, in [°C]: 
     double temperatures[NUM_TEMPERATURES] = EXPERIMENT_TEMPS;
 
+    // Warming scenarios, in [°C] added to the daily temperatures (current, +2°C, +4°C):
+    double warming[NUM_SCENARIOS] = {0.0, WARMING_PLUS2, WARMING_PLUS4};
+
     // Simulation parameters (time in hours):
     double r = GROWTH_RATE; 
     // Duration of the experimental heat exposure (in hours):
@@ -120,21 +123,18 @@ if (length_eilat == MONTHLY_TEMPS_EXPECTED && length_alwajh == MONTHLY_TEMPS_EXP
         double MMM = T_crit[s] - MMM_OFFSET;   // Return m^Maximum Monthly Mean of the current site
         for (int d = 0; d < n_days; d++) {
             int start = (d - DHW_WINDOW_DAYS + 1 > 0) ? (d - DHW_WINDOW_DAYS + 1) : 0;    // Fix first day of the 84 day window ending on day d (if the window can't be 84 day, first day is day 0) 
-            double sum_curr = 0.0, sum_p2 = 0.0, sum_p4 = 0.0;
+            double dhw_sum[NUM_SCENARIOS] = {0.0};      // One sum per warming scenario, all starting at 0
 
             for (int j = start; j <= d; j++) {
-                if (T_daily[j] >= T_crit[s]) {      // temperature day j only counted if it was at least equal to the critical temperature
-                    sum_curr += (T_daily[j] - MMM);
-                }
-                if (T_daily[j] + WARMING_PLUS2 >= T_crit[s]) {
-                    sum_p2 += (T_daily[j] + WARMING_PLUS2 - MMM);
-                }
-                if (T_daily[j] + WARMING_PLUS4 >= T_crit[s]) {
-                    sum_p4 += (T_daily[j] + WARMING_PLUS4 - MMM);
+                for (int w = 0; w < NUM_SCENARIOS; w++) {
+                    double T = T_daily[j] + warming[w];
+                    if (T >= T_crit[s]) {      // temperature day j only counted if it was at least equal to the critical temperature
+                        dhw_sum[w] += (T - MMM);
+                    }
                 }
             }
             // Convert into °C-week and CSV export:
-            fprintf(file_dhw, "%s,%.2f,%d,%.6f,%.6f,%.6f\n", sites[s], MMM, d, sum_curr / DAYS_PER_WEEK, sum_p2 / DAYS_PER_WEEK, sum_p4 / DAYS_PER_WEEK);
+            fprintf(file_dhw, "%s,%.2f,%d,%.6f,%.6f,%.6f\n", sites[s], MMM, d, dhw_sum[0] / DAYS_PER_WEEK, dhw_sum[1] / DAYS_PER_WEEK, dhw_sum[2] / DAYS_PER_WEEK);
         }
 
         // Loop over the two coral genera:
@@ -204,23 +204,22 @@ if (length_eilat == MONTHLY_TEMPS_EXPECTED && length_alwajh == MONTHLY_TEMPS_EXP
             }
 
             // Annual simulation (dt = 24 hours):
-            double A_curr = A0, A_p2 = A0, A_p4 = A0;
+            double A[NUM_SCENARIOS];
+            for (int w = 0; w < NUM_SCENARIOS; w++) {
+                A[w] = A0;      // Every scenario starts from the reference density
+            }
             double dt_day = HOURS_PER_DAY;
 
             for (int d = 0; d < n_days; d++) {
-                double stress_curr = calculate_thermal_stress(T_daily[d], T_ref);                  // Check whether T is above critical T
-                double stress_p2   = calculate_thermal_stress(T_daily[d] + WARMING_PLUS2, T_ref);
-                double stress_p4   = calculate_thermal_stress(T_daily[d] + WARMING_PLUS4, T_ref);
+                for (int w = 0; w < NUM_SCENARIOS; w++) {
+                    double stress = calculate_thermal_stress(T_daily[d] + warming[w], T_ref);     // Check whether T is above critical T
 
-                A_curr += dt_day * (r * A_curr * (1.0 - A_curr / A0) - best_k * stress_curr * A_curr);  // Calculate concentration algae, same method as ODE solver but the function is not used as our dt for k and this are too different
-                A_p2   += dt_day * (r * A_p2   * (1.0 - A_p2   / A0) - best_k * stress_p2   * A_p2);
-                A_p4   += dt_day * (r * A_p4   * (1.0 - A_p4   / A0) - best_k * stress_p4   * A_p4);
+                    A[w] += dt_day * (r * A[w] * (1.0 - A[w] / A0) - best_k * stress * A[w]);  // Calculate concentration algae, same method as ODE solver but the function is not used as our dt for k and this are too different
 
-                if (A_curr < 0.0) A_curr = 0.0;     // Keep the algae density positive
-                if (A_p2   < 0.0) A_p2   = 0.0;
-                if (A_p4   < 0.0) A_p4   = 0.0;
+                    if (A[w] < 0.0) A[w] = 0.0;     // Keep the algae density positive
+                }
 
-                fprintf(file_scenarios, "%s,%s,%d,%.6f,%.6f,%.6f\n", sites[s], species[g], d, A_curr, A_p2, A_p4);
+                fprintf(file_scenarios, "%s,%s,%d,%.6f,%.6f,%.6f\n", sites[s], species[g], d, A[0], A[1], A[2]);
             }
         }
     }
