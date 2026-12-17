@@ -46,13 +46,51 @@ for col_name, scenario_label, output_path in figures_to_plot:
             ax.set_xlabel("Day of the year")
             ax.axhline(20.0, color="red", linestyle=":", alpha=0.7, label="Bleaching threshold (20%)")
             ax.set_ylabel("Symbiont density (% of initial)")
-            ax.set_ylim(0, 105)
+            ax.set_ylim(-5, 105)
             ax.legend()
             ax.grid(alpha=0.3)
 
     plt.tight_layout()
     plt.savefig(output_path, dpi=300)
     plt.show()
+
+# 2. Graphique 2 : Densité de symbiotes sur 365 jours (les 3 scénarios réunis)
+fig, axes = plt.subplots(2, 2, figsize=(11, 8))
+
+for i, site in enumerate(sites):
+    for j, genus in enumerate(species):
+        days_s: list[int] = []
+        dens_curr_s: list[float] = []
+        dens_p2: list[float] = []
+        dens_p4: list[float] = []
+        for row in scenarios:
+            if row["Site"] == site and row["Species"] == genus:
+                days_s.append(int(row["Day"]))
+                dens_curr_s.append(float(row["Current"]))
+                dens_p2.append(float(row["Plus2"]))
+                dens_p4.append(float(row["Plus4"]))
+
+        a0 = dens_curr_s[0]
+        dens_curr_s = [100.0 * x / a0 for x in dens_curr_s]
+        dens_p2 = [100.0 * x / a0 for x in dens_p2]
+        dens_p4 = [100.0 * x / a0 for x in dens_p4]
+
+        ax = axes[i, j]
+        ax.plot(days_s, dens_curr, "-", label="Current climate")
+        ax.plot(days_s, dens_p2, "--", label="Scenario +2°C")
+        ax.plot(days_s, dens_p4, ":", label="Scenario +4°C")
+
+        ax.set_title(f"{site} - {genus}")
+        ax.set_xlabel("Day of the year")
+        ax.set_ylabel("Symbiont density (% of initial)")
+        ax.set_ylim(-5, 105)
+        ax.axhline(20.0, color="red", linestyle="-.", alpha=0.7, label="Bleaching threshold (20%)")
+        ax.legend()
+        ax.grid(alpha=0.3)
+
+plt.tight_layout()
+plt.savefig("results/simulation_scenarios.png", dpi=300)
+plt.show()
 
 # aussi intéressant de modéliser l'année la plus chaude de nos données?
 # changer unités graph pour que ça soit cohérent

@@ -1,3 +1,5 @@
+# Degree Heating Week
+# calculates the heat-stress build up over time in a coral (over a 12-week window)
 # formula from NOAA coral reef watch
 # DHW = sum over i of (hotspot(i)/7)
 # where hotspot(t) = T(t) - MMM but only counted if T(t) > T_crit
@@ -5,13 +7,11 @@
 import csv
 import matplotlib.pyplot as plt
 
+# Open the results calculated in main for the DHW and the scenarios
 with open("results/dhw.csv", "r", encoding="utf-8-sig") as f:
     dhw_data = list(csv.DictReader(f))
 
-with open("results/scenarios.csv", "r", encoding="utf-8-sig") as f:
-    scenarios = list(csv.DictReader(f))
-
-# 1. Graphique 1 : Évolution du DHW sur l'année (Eilat vs AlWajh)
+# First graph: evolution of the DHW over 2015 in Eilat and Al Wajh
 sites: list[str] = []
 for row in dhw_data:
     if row["Site"] not in sites:
@@ -50,42 +50,4 @@ for i, site_name in enumerate(sites):
 
 plt.tight_layout()
 plt.savefig("results/dhw_scenarios.png", dpi=300)
-plt.show()
-
-
-# 2. Graphique 2 : Densité de symbiotes sur 365 jours (les 3 scénarios réunis)
-species: list[str] = []
-for row in scenarios:
-    if row["Species"] not in species:
-        species.append(row["Species"])
-
-fig, axes = plt.subplots(2, 2, figsize=(11, 8))
-
-for i, site in enumerate(sites):
-    for j, genus in enumerate(species):
-        days_s: list[int] = []
-        dens_curr: list[float] = []
-        dens_p2: list[float] = []
-        dens_p4: list[float] = []
-
-        for row in scenarios:
-            if row["Site"] == site and row["Species"] == genus:
-                days_s.append(int(row["Day"]))
-                dens_curr.append(float(row["Current"]))
-                dens_p2.append(float(row["Plus2"]))
-                dens_p4.append(float(row["Plus4"]))
-
-        ax = axes[i, j]
-        ax.plot(days_s, dens_curr, "-", label="Current climate")
-        ax.plot(days_s, dens_p2, "--", label="Scenario +2°C")
-        ax.plot(days_s, dens_p4, ":", label="Scenario +4°C")
-
-        ax.set_title(f"{site} - {genus}")
-        ax.set_xlabel("Day of the year")
-        ax.set_ylabel(r"Symbiont density ($\mathrm{cells/cm^2}$)")
-        ax.legend()
-        ax.grid(alpha=0.3)
-
-plt.tight_layout()
-plt.savefig("results/simulation_scenarios.png", dpi=300)
 plt.show()
