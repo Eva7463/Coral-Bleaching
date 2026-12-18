@@ -44,6 +44,16 @@ simulation_scenarios.png: shows our two simulations and our current scenario on 
 
 ### Dependencies
 
+C compiler (GCC)
+
+Python 3 (version 3.8.10)
+
+NumPy
+
+Matplotlib
+
+Pandas
+
 ### Build
 
 To compile the C program, open a new terminal in the Coral-Bleaching folder and run this command:
