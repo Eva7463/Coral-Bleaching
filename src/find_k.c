@@ -17,16 +17,13 @@ double find_k(double *only_dens, double *temperatures, double T_Threshold, doubl
     double best_k = 0.0;
     double RMSE_best_k = INFINITY; 
 
-    // Test K_STEPS + 1 values of k, from 0 to K_STEPS * K_STEP included.
-    // The loop counter is an integer and k is calculated from it: adding K_STEP to a double at each
-    // iteration would accumulate rounding errors, and the number of iterations would not be reliable.
+    // Test K_STEPS + 1 values of k, from 0 to K_STEPS * K_STEP included
     for (int step = 0; step <= K_STEPS; step++) {
         double k = step * K_STEP;
 
         // For each k, reset the sum of squared errors
-        double square = 0; // the sum of squared errors
+        double square = 0;
 
-        // Loop over the four experimental temperatures (30, 33, 36 and 39 °C).
         for (int i = 0; i < NUM_TEMPERATURES; i++) {
 
             // Calculate the final algae density, using Euler's method
@@ -41,7 +38,6 @@ double find_k(double *only_dens, double *temperatures, double T_Threshold, doubl
 
         double RMSE_k = sqrt(square/NUM_TEMPERATURES);
 
-        // Export the RMSE for each tested k to the CSV file
         fprintf(error_file, "%s,%s,%.6f,%.6f\n", site, species, k, RMSE_k);
 
         // Update best k if a lower RMSE is found

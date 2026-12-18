@@ -8,35 +8,28 @@
 #include "ODE_solver.h"
 #include "constants.h"
 
-// Inspired by the solution of the "les séismes" exercise
 int read_file(char * fileName, double * table, int length, char *type, char *site, char *species, double temperature) {
 
-    // Open the file in read mode
     FILE * file = fopen(fileName, "r");
 
-    // Check whether opening the file was successful
     if (file == NULL) {
         fprintf(stderr, "Error: cannot open file %s\n", fileName);
         exit(1);
     }
 
-    // Initialise the number of values stored in the array
     int n = 0;
 
-    // Buffer is used to store temporarily the lines of the file
     char buffer[500];
 
     // 1 bloc of code for Eilat and one for Al Wajh
     // Read historical sea surface temperatures in Eilat
     if (strcmp(type, "temperature Eilat") == 0) {
 
-        // Read the file line by line, until either the end of the file or the capacity of the array is reached
         while (n < length && fgets(buffer, sizeof(buffer), file) != NULL) {
 
             // Ignore the first two columns and extract the temperatures of Eilat
             if (sscanf(buffer, "%*s %*d %lf", &table[n]) == 1) { 
 
-                // Increment the number of stored values 
                 n++;
             }
         }
@@ -80,19 +73,15 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
     // Read experimental measures of symbiont densities
     if (strcmp(type, "algae density") == 0) {
 
-        // Read the file line by line
         while (n < length && fgets(buffer, sizeof(buffer), file) != NULL) {
 
-            // Store the 11 columns of each row
             char *columns[11];
 
-            // Initialise the column counter
             int i = 0;
 
             // Extract the first value, use the comma as the separator
             char *token = strtok(buffer, ",");
 
-            // Split the lines into its colums
             while (token != NULL && i < 11) {
                 columns[i] = token;
                 i++;
@@ -109,7 +98,6 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
                 strcmp(columns[5], species) == 0 &&
                 atof(columns[4]) == temperature) {
                 
-                // Convert the density into a numerical value, store it in the output array
                 table[n] = atof(columns[9]);
                 n++;
             }
@@ -117,9 +105,7 @@ int read_file(char * fileName, double * table, int length, char *type, char *sit
     }
 }
 
-    // Close the file after reading
     fclose(file);
 
-    // Return the total number of values stored in the array
     return n;
 }

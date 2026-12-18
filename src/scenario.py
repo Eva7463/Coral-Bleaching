@@ -7,7 +7,6 @@ import matplotlib.pyplot as plt
 with open("results/scenarios.csv", "r", encoding="utf-8-sig") as f:
     scenarios = list(csv.DictReader(f))
 
-# Get the sites and genera in the order of the CSV file:
 sites: list[str] = []
 species: list[str] = []
 for row in scenarios:
@@ -49,7 +48,7 @@ for col_name, scenario_label, output_path in figures_to_plot:
 
             ax.set_title(f"{site} - {genus}")
             ax.set_xlabel("Day of the year")
-            ax.axhline(20.0, color="red", linestyle=":", label="Bleaching threshold (20%)") # Put bleaching threshold in the graph at 20%
+            ax.axhline(20.0, color="red", linestyle=":", label="Bleaching threshold (20%)")     # Put bleaching threshold in the graph at 20%
             ax.set_ylabel("Symbiont density (% of initial)")
             ax.set_ylim(-5, 105)    # Start before 0 and end after 100 to see the lines better
             ax.legend()

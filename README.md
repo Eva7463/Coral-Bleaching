@@ -31,6 +31,7 @@ Our objective is to assess how well a simple temperature-driven model can predic
 | `simulation_scenarios.png` | Combined plot comparing the current, +2°C, and +4°C scenarios. |
 
 ### Report
+The final report is can be found in `docs/[report.pdf]`.
 
 ## Running the program
 

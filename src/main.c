@@ -36,8 +36,8 @@ int length_eilat = read_file(DATA_MONTHLY_TEMP, temp_eilat, MAX_MONTHLY_TEMPS, "
 int length_alwajh = read_file(DATA_MONTHLY_TEMP, temp_alwajh, MAX_MONTHLY_TEMPS, "temperature Al Wajh", NULL, NULL, 0.0);
 
 // Show number of temperatures in the terminal
-printf("Number of Eilat temperatures: %d\n", length_eilat);
-printf("Number of Al Wajh temperatures: %d\n", length_alwajh);
+printf("Number of monthly Eilat temperatures: %d\n", length_eilat);
+printf("Number of monthly Al Wajh temperatures: %d\n", length_alwajh);
 printf("Number of daily Eilat temperatures: %d\n", n_days_eilat);
 printf("Number of daily Al Wajh temperatures: %d\n", n_days_alwajh);
 
@@ -63,38 +63,25 @@ if (length_eilat == MONTHLY_TEMPS_EXPECTED && length_alwajh == MONTHLY_TEMPS_EXP
     // Warming scenarios, in [°C] added to the daily temperatures (current, +2°C, +4°C):
     double warming[NUM_SCENARIOS] = {0.0, WARMING_PLUS2, WARMING_PLUS4};
 
-    // Simulation parameters (time in hours):
-    double r = GROWTH_RATE; 
-    // Duration of the experimental heat exposure (in hours):
-    double duration = EXPERIMENT_DURATION; 
-    // Number of time steps used in Euler's method:
-    int n = EULER_STEPS; 
-    // Time step for the numerical integration:
-    double dt = duration / n; 
-    // Fraction of remaining symbionts below which the coral is considered bleached:
+    // Simulation parameters (time units in hours)
+    double r = GROWTH_RATE;
+    double duration = EXPERIMENT_DURATION;           // experimental heat exposure
+    int n = EULER_STEPS;
+    double dt = duration / n;
     double fraction_remaining = BLEACHING_THRESHOLD;
-    // duration of our hypothetic heat exposure to find the bleaching temperature:
-    double duration_bleaching = BLEACHING_DURATION; 
-    // Number of time steps:
-    int n_bleaching = (int)(duration_bleaching/dt); 
+    double duration_bleaching = BLEACHING_DURATION;  // hypothetical exposure to find T_bleach
+    int n_bleaching = (int)(duration_bleaching / dt);
 
-    // Store the calibrated thermal sensitivity coefficient for each site and coral genus:
     FILE *file_k = fopen(RESULTS_K, "w"); 
-    // Store measured and simulated algae densities:
     FILE *file_curves = fopen(RESULTS_CURVES, "w");
-    // Store the RMSE associated to each tested k value:
     FILE *file_errors = fopen(RESULTS_ERRORS, "w");
-    // Store the annual warming scenarios (current, +2°C, +4°C):
     FILE *file_scenarios = fopen(RESULTS_SCENARIOS, "w");
-    // Store the DHW values:
     FILE *file_dhw = fopen(RESULTS_DHW, "w");
 
-    // Check that all files have opened successfully:
     if (file_k == NULL || file_curves == NULL || file_errors == NULL ||
         file_scenarios == NULL || file_dhw == NULL) {
         printf("Error opening output files\n");
 
-        // Close successfully opened files before exiting:
         if (file_k != NULL) fclose(file_k);
         if (file_curves != NULL) fclose(file_curves);
         if (file_errors != NULL) fclose(file_errors); 
@@ -104,7 +91,6 @@ if (length_eilat == MONTHLY_TEMPS_EXPECTED && length_alwajh == MONTHLY_TEMPS_EXP
         return 1;
     }
 
-    // Set the CSV files headers:
     fprintf(file_k, "Site,Species,k\n");
     fprintf(file_curves, "Site,Species,Temperature,Measured,Simulated\n");
     fprintf(file_errors, "Site,Species,k,RMSE\n");
@@ -112,7 +98,6 @@ if (length_eilat == MONTHLY_TEMPS_EXPECTED && length_alwajh == MONTHLY_TEMPS_EXP
     fprintf(file_dhw, "Site,MMM,Day,Current,Plus2,Plus4\n");
 
     // Calibration for each site-genus combination:
-    // Loop over the two sites:
     for (int s = 0; s < NUM_SITES; s++) {
 
         // daily temperature for current site
@@ -120,10 +105,10 @@ if (length_eilat == MONTHLY_TEMPS_EXPECTED && length_alwajh == MONTHLY_TEMPS_EXP
         int n_days = (s == 0) ? n_days_eilat : n_days_alwajh;
 
         // calculating DHW according to our formula (84 days, 12 weeks rolling window)
-        double MMM = T_crit[s] - MMM_OFFSET;   // Return m^Maximum Monthly Mean of the current site
+        double MMM = T_crit[s] - MMM_OFFSET;   // Return Maximum Monthly Mean of the current site
         for (int d = 0; d < n_days; d++) {
             int start = (d - DHW_WINDOW_DAYS + 1 > 0) ? (d - DHW_WINDOW_DAYS + 1) : 0;    // Fix first day of the 84 day window ending on day d (if the window can't be 84 day, first day is day 0) 
-            double dhw_sum[NUM_SCENARIOS] = {0.0};      // One sum per warming scenario, all starting at 0
+            double dhw_sum[NUM_SCENARIOS] = {0.0}; 
 
             for (int j = start; j <= d; j++) {
                 for (int w = 0; w < NUM_SCENARIOS; w++) {
@@ -137,7 +122,6 @@ if (length_eilat == MONTHLY_TEMPS_EXPECTED && length_alwajh == MONTHLY_TEMPS_EXP
             fprintf(file_dhw, "%s,%.2f,%d,%.6f,%.6f,%.6f\n", sites[s], MMM, d, dhw_sum[0] / DAYS_PER_WEEK, dhw_sum[1] / DAYS_PER_WEEK, dhw_sum[2] / DAYS_PER_WEEK);
         }
 
-        // Loop over the two coral genera:
         for (int g = 0; g < NUM_SPECIES; g++) { 
             double only_dens[NUM_TEMPERATURES]; 
 
@@ -159,14 +143,12 @@ if (length_eilat == MONTHLY_TEMPS_EXPECTED && length_alwajh == MONTHLY_TEMPS_EXP
                     return 1;
                 }
                 
-                // Sum the density measurements for all experimental replicates, to calculate the mean:
                 double sum = 0.0;
 
                 for (int j = 0; j < count; j++) {
                     sum += densities[j];
                 }
 
-                // Mean for each temperature:
                 only_dens[t] = sum / count; 
             }
 
