@@ -46,13 +46,15 @@ simulation_scenarios.png: shows our two simulations and our current scenario on 
 
 C compiler (GCC)
 
-Python 3 (version 3.8.10)
+Shell
 
-NumPy
+Python 3 (versions 3.8.10 and 3.14.3), with the follwing external packages:
 
-Matplotlib
+- NumPy
 
-Pandas
+- Matplotlib
+
+- Pandas
 
 ### Build
 
