@@ -31,7 +31,7 @@ Our objective is to assess how well a simple temperature-driven model can predic
 | `simulation_scenarios.png` | Combined plot comparing the current, +2°C, and +4°C scenarios. |
 
 ### Report
-The final report is can be found in `docs/[report.pdf]`.
+The final report can be found in `docs/[report.pdf]`.
 
 ## Running the program
 
@@ -41,7 +41,7 @@ The final report is can be found in `docs/[report.pdf]`.
 
 * **Shell:** Bash (to execute the automation script)
 
-* **Python 3** (versions 3.8.10 and 3.14.3) with the following external packages:
+* **Python3** (versions 3.8.10 and 3.14.3) with the following external packages:
   * `numpy`
   * `matplotlib`
   * `pandas`
